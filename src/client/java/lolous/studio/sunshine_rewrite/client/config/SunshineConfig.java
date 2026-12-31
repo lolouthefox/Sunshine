@@ -7,11 +7,12 @@ import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
-import dev.isxander.yacl3.impl.controller.IntegerSliderControllerBuilderImpl;
-import dev.isxander.yacl3.impl.controller.TickBoxControllerBuilderImpl;
+import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
+import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -28,7 +29,6 @@ public class SunshineConfig {
     public boolean customTimeCycle = false;
     public int customTimeCycleSpeed = 20;
     public int scrollTimeStep = 500;
-
 
     public int shortcut1TimeTick = 0;
     public int shortcut2TimeTick = 6000;
@@ -47,7 +47,13 @@ public class SunshineConfig {
             config.addProperty("shortcut2TimeTick", shortcut2TimeTick);
             config.addProperty("shortcut3TimeTick", shortcut3TimeTick);
 
-            Files.write(configFile, gson.toJson(config).getBytes());
+            Files.createDirectories(configFile.getParent());
+            Files.writeString(configFile, gson.toJson(config));
+
+            Minecraft client = Minecraft.getInstance();
+            if (client != null && client.level != null) {
+                client.level.environmentAttributes().invalidateTickCache();
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -60,7 +66,11 @@ public class SunshineConfig {
                 return;
             }
 
-            JsonObject config = gson.fromJson(new String(Files.readAllBytes(configFile)), JsonObject.class);
+            JsonObject config = gson.fromJson(Files.readString(configFile), JsonObject.class);
+            if (config == null) {
+                save();
+                return;
+            }
 
             if (config.has("timeTick")) {
                 timeTick = config.getAsJsonPrimitive("timeTick").getAsInt();
@@ -95,31 +105,37 @@ public class SunshineConfig {
     public Screen makeScreen(Screen parent) {
         // MAIN OPTIONS
         Option<Boolean> freezeTimeOption = Option.<Boolean>createBuilder()
-                .name(Text.translatable("sunshine.options.main.freezeTime"))
-                .description(OptionDescription.of(Text.translatable("sunshine.options.main.freezeTime.tooltip")))
+                .name(Component.translatable("sunshine.options.main.freezeTime"))
+                .description(OptionDescription.of(Component.translatable("sunshine.options.main.freezeTime.tooltip")))
                 .binding(true, () -> freezeTime, value -> freezeTime = value)
-                .controller(TickBoxControllerBuilderImpl::new)
+                .controller(TickBoxControllerBuilder::create)
                 .build();
 
         Option<Integer> timeTickOption = Option.<Integer>createBuilder()
-                .name(Text.translatable("sunshine.options.main.timeTick"))
-                .description(OptionDescription.of(Text.translatable("sunshine.options.main.timeTick.tooltip")))
+                .name(Component.translatable("sunshine.options.main.timeTick"))
+                .description(OptionDescription.of(Component.translatable("sunshine.options.main.timeTick.tooltip")))
                 .binding(6000, () -> timeTick, value -> timeTick = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(1000).formatValue(value -> Text.of(value + " ticks")))
+                .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                        .range(0, 24_000)
+                        .step(500)
+                        .formatValue(value -> Component.literal(value + " ticks")))
                 .build();
 
         Option<Boolean> customTimeCycleOption = Option.<Boolean>createBuilder()
-                .name(Text.translatable("sunshine.options.main.customTimeCycle"))
-                .description(OptionDescription.of(Text.translatable("sunshine.options.main.customTimeCycle.tooltip")))
+                .name(Component.translatable("sunshine.options.main.customTimeCycle"))
+                .description(OptionDescription.of(Component.translatable("sunshine.options.main.customTimeCycle.tooltip")))
                 .binding(false, () -> customTimeCycle, value -> customTimeCycle = value)
-                .controller(TickBoxControllerBuilderImpl::new)
+                .controller(TickBoxControllerBuilder::create)
                 .build();
 
         Option<Integer> customTimeCycleSpeedOption = Option.<Integer>createBuilder()
-                .name(Text.translatable("sunshine.options.main.customTimeCycleSpeed"))
-                .description(OptionDescription.of(Text.translatable("sunshine.options.main.customTimeCycleSpeed.tooltip")))
+                .name(Component.translatable("sunshine.options.main.customTimeCycleSpeed"))
+                .description(OptionDescription.of(Component.translatable("sunshine.options.main.customTimeCycleSpeed.tooltip")))
                 .binding(20, () -> customTimeCycleSpeed, value -> customTimeCycleSpeed = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(-1000, 1000).step(1).formatValue(value -> Text.of(value + " ticks per tick")))
+                .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                        .range(-1000, 1000)
+                        .step(1)
+                        .formatValue(value -> Component.literal(value + " ticks per tick")))
                 .build();
 
         Option<Integer> scrollTimeStepOption = Option.<Integer>createBuilder()
@@ -130,7 +146,7 @@ public class SunshineConfig {
                 .build();
 
         ConfigCategory sunshineCategory = ConfigCategory.createBuilder()
-                .name(Text.translatable("sunshine.options.main.title"))
+                .name(Component.translatable("sunshine.options.main.title"))
                 .option(freezeTimeOption)
                 .option(timeTickOption)
                 .option(customTimeCycleOption)
@@ -140,28 +156,37 @@ public class SunshineConfig {
 
         // SHORTCUTS
         Option<Integer> shortcut1TimeTickOption = Option.<Integer>createBuilder()
-                .name(Text.translatable("sunshine.options.shortcuts.shortcut1"))
-                .description(OptionDescription.of(Text.translatable("sunshine.options.shortcuts.shortcut1.tooltip")))
+                .name(Component.translatable("sunshine.options.shortcuts.shortcut1"))
+                .description(OptionDescription.of(Component.translatable("sunshine.options.shortcuts.shortcut1.tooltip")))
                 .binding(6000, () -> shortcut1TimeTick, value -> shortcut1TimeTick = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(1000).formatValue(value -> Text.of(value + " ticks")))
+                .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                        .range(0, 24_000)
+                        .step(500)
+                        .formatValue(value -> Component.literal(value + " ticks")))
                 .build();
 
         Option<Integer> shortcut2TimeTickOption = Option.<Integer>createBuilder()
-                .name(Text.translatable("sunshine.options.shortcuts.shortcut2"))
-                .description(OptionDescription.of(Text.translatable("sunshine.options.shortcuts.shortcut2.tooltip")))
+                .name(Component.translatable("sunshine.options.shortcuts.shortcut2"))
+                .description(OptionDescription.of(Component.translatable("sunshine.options.shortcuts.shortcut2.tooltip")))
                 .binding(6000, () -> shortcut2TimeTick, value -> shortcut2TimeTick = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(1000).formatValue(value -> Text.of(value + " ticks")))
+                .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                        .range(0, 24_000)
+                        .step(500)
+                        .formatValue(value -> Component.literal(value + " ticks")))
                 .build();
 
         Option<Integer> shortcut3TimeTickOption = Option.<Integer>createBuilder()
-                .name(Text.translatable("sunshine.options.shortcuts.shortcut3"))
-                .description(OptionDescription.of(Text.translatable("sunshine.options.shortcuts.shortcut3.tooltip")))
+                .name(Component.translatable("sunshine.options.shortcuts.shortcut3"))
+                .description(OptionDescription.of(Component.translatable("sunshine.options.shortcuts.shortcut3.tooltip")))
                 .binding(6000, () -> shortcut3TimeTick, value -> shortcut3TimeTick = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(1000).formatValue(value -> Text.of(value + " ticks")))
+                .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                        .range(0, 24_000)
+                        .step(500)
+                        .formatValue(value -> Component.literal(value + " ticks")))
                 .build();
 
         ConfigCategory shortcutsCategory = ConfigCategory.createBuilder()
-                .name(Text.translatable("sunshine.options.shortcuts.title"))
+                .name(Component.translatable("sunshine.options.shortcuts.title"))
                 .option(shortcut1TimeTickOption)
                 .option(shortcut2TimeTickOption)
                 .option(shortcut3TimeTickOption)
@@ -169,7 +194,7 @@ public class SunshineConfig {
 
         // FINISH BUILD
         return YetAnotherConfigLib.createBuilder()
-                .title(Text.translatable("sunshine.title"))
+                .title(Component.translatable("sunshine.title"))
                 .category(sunshineCategory)
                 .category(shortcutsCategory)
                 .save(this::save)

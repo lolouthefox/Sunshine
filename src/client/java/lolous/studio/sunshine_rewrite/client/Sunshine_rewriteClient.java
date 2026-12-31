@@ -1,22 +1,21 @@
 package lolous.studio.sunshine_rewrite.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lolous.studio.sunshine_rewrite.client.config.SunshineConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
 public class Sunshine_rewriteClient implements ClientModInitializer {
-    private static KeyBinding keyBinding;
-    private static KeyBinding shortcutKeyBinding1;
-    private static KeyBinding shortcutKeyBinding2;
-    private static KeyBinding shortcutKeyBinding3;
-    private static KeyBinding customTimeCycleKeyBinding;
-    private static KeyBinding scrollTimeModifierKeyBinding;
+    private static KeyMapping keyBinding;
+    private static KeyMapping shortcutKeyBinding1;
+    private static KeyMapping shortcutKeyBinding2;
+    private static KeyMapping shortcutKeyBinding3;
+    private static KeyMapping customTimeCycleKeyBinding;
+    private static KeyMapping scrollTimeModifierKeyBinding;
 
     @Override
     public void onInitializeClient() {
@@ -24,83 +23,82 @@ public class Sunshine_rewriteClient implements ClientModInitializer {
         getConfig().load();
 
         // Setup keybinding
-        keyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        keyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "sunshine.keybindings.freezeToggle",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_Y,
-                "sunshine.title"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_Y,
+                KEY_CATEGORY
         ));
 
-        customTimeCycleKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        customTimeCycleKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "sunshine.keybindings.customTimeCycle",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_M,
-                "sunshine.title"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_M,
+                KEY_CATEGORY
         ));
 
-        shortcutKeyBinding1 = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        shortcutKeyBinding1 = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "sunshine.keybindings.shortcut1",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_N,
-                "sunshine.title"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_N,
+                KEY_CATEGORY
         ));
 
-        shortcutKeyBinding2 = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        shortcutKeyBinding2 = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "sunshine.keybindings.shortcut2",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_COMMA,
-                "sunshine.title"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_COMMA,
+                KEY_CATEGORY
         ));
 
-        shortcutKeyBinding3 = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        shortcutKeyBinding3 = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "sunshine.keybindings.shortcut3",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_SEMICOLON,
-                "sunshine.title"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_SEMICOLON,
+                KEY_CATEGORY
         ));
 
-        scrollTimeModifierKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        scrollTimeModifierKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "sunshine.keybindings.scrollTimeModifier",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_K,
-                "sunshine.title"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_K,
+                KEY_CATEGORY
         ));
-
 
         // Listen for keybinding
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (keyBinding.wasPressed()) {
+            if (keyBinding.consumeClick()) {
                 getConfig().freezeTime = !getConfig().freezeTime;
                 getConfig().save();
                 if (client.player != null) {
                     if (getConfig().freezeTime) {
-                        client.player.sendMessage(Text.translatable("sunshine.chat.frozen"), false);
+                        client.player.sendSystemMessage(Component.translatable("sunshine.chat.frozen"));
                     } else {
-                        client.player.sendMessage(Text.translatable("sunshine.chat.unfrozen"), false);
+                        client.player.sendSystemMessage(Component.translatable("sunshine.chat.unfrozen"));
                     }
                 }
             }
 
-            if (shortcutKeyBinding1.wasPressed()) {
+            if (shortcutKeyBinding1.consumeClick()) {
                 getConfig().freezeTime = true;
                 getConfig().customTimeCycle = false;
                 getConfig().timeTick = getConfig().shortcut1TimeTick;
                 getConfig().save();
             }
-            if (shortcutKeyBinding2.wasPressed()) {
+            if (shortcutKeyBinding2.consumeClick()) {
                 getConfig().freezeTime = true;
                 getConfig().customTimeCycle = false;
                 getConfig().timeTick = getConfig().shortcut2TimeTick;
                 getConfig().save();
             }
-            if (shortcutKeyBinding3.wasPressed()) {
+            if (shortcutKeyBinding3.consumeClick()) {
                 getConfig().freezeTime = true;
                 getConfig().customTimeCycle = false;
                 getConfig().timeTick = getConfig().shortcut3TimeTick;
                 getConfig().save();
             }
 
-            if (customTimeCycleKeyBinding.wasPressed()) {
+            if (customTimeCycleKeyBinding.consumeClick()) {
                 getConfig().freezeTime = true;
                 getConfig().customTimeCycle = !getConfig().customTimeCycle;
                 getConfig().save();
@@ -116,22 +114,26 @@ public class Sunshine_rewriteClient implements ClientModInitializer {
                         getConfig().timeTick += getConfig().customTimeCycleSpeed;
                     }
                 }
+
+                if (getConfig().freezeTime && client.level != null) {
+                    client.level.environmentAttributes().invalidateTickCache();
+                }
             }
         });
     }
 
-    public static boolean isScrollTimeModifierPressed(MinecraftClient client) {
+    public static boolean isScrollTimeModifierPressed(Minecraft client) {
         if (scrollTimeModifierKeyBinding == null) {
             return false;
         }
-        InputUtil.Key boundKey = KeyBindingHelper.getBoundKeyOf(scrollTimeModifierKeyBinding);
-        if (boundKey.equals(InputUtil.UNKNOWN_KEY)) {
+        InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(scrollTimeModifierKeyBinding);
+        if (boundKey.equals(InputConstants.UNKNOWN)) {
             return false;
         }
-        if (boundKey.getCategory() == InputUtil.Type.KEYSYM) {
-            return InputUtil.isKeyPressed(client.getWindow().getHandle(), boundKey.getCode());
+        if (boundKey.getType() == InputConstants.Type.KEYBOARD) {
+            return InputConstants.isKeyDown(client.getWindow(), boundKey.getValue());
         }
-        return scrollTimeModifierKeyBinding.isPressed();
+        return scrollTimeModifierKeyBinding.isDown();
     }
 
     public static SunshineConfig getConfig() {

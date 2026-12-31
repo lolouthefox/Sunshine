@@ -32,9 +32,10 @@
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
-    "fabric": "*",
-    "minecraft": "${minecraft_version}",
-    "yet_another_config_lib_v3": ">=3.5.0+1.21-fabric"
+    "fabric-api": "*",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "yet_another_config_lib_v3": ">=3.9.7+26.4-fabric"
   },
   "custom": {
     "modmenu": {
