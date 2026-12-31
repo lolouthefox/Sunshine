@@ -6,19 +6,16 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public class Sunshine_rewriteClient implements ClientModInitializer {
-    private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
-            Identifier.fromNamespaceAndPath("sunshine", "main")
-    );
-
     private static KeyMapping keyBinding;
     private static KeyMapping shortcutKeyBinding1;
     private static KeyMapping shortcutKeyBinding2;
     private static KeyMapping shortcutKeyBinding3;
     private static KeyMapping customTimeCycleKeyBinding;
+    private static KeyMapping scrollTimeModifierKeyBinding;
 
     @Override
     public void onInitializeClient() {
@@ -58,6 +55,13 @@ public class Sunshine_rewriteClient implements ClientModInitializer {
                 "sunshine.keybindings.shortcut3",
                 InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_SEMICOLON,
+                KEY_CATEGORY
+        ));
+
+        scrollTimeModifierKeyBinding = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "sunshine.keybindings.scrollTimeModifier",
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_K,
                 KEY_CATEGORY
         ));
 
@@ -116,6 +120,20 @@ public class Sunshine_rewriteClient implements ClientModInitializer {
                 }
             }
         });
+    }
+
+    public static boolean isScrollTimeModifierPressed(Minecraft client) {
+        if (scrollTimeModifierKeyBinding == null) {
+            return false;
+        }
+        InputConstants.Key boundKey = KeyMappingHelper.getBoundKeyOf(scrollTimeModifierKeyBinding);
+        if (boundKey.equals(InputConstants.UNKNOWN)) {
+            return false;
+        }
+        if (boundKey.getType() == InputConstants.Type.KEYBOARD) {
+            return InputConstants.isKeyDown(client.getWindow(), boundKey.getValue());
+        }
+        return scrollTimeModifierKeyBinding.isDown();
     }
 
     public static SunshineConfig getConfig() {

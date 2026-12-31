@@ -4,7 +4,8 @@
   "package": "lolous.studio.sunshine_rewrite.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "Sun"
+    "Sun",
+    "MouseMixin"
   ],
   "injectors": {
     "defaultRequire": 1
