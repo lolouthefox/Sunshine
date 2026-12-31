@@ -112,7 +112,7 @@ public class SunshineConfig {
                 .binding(6000, () -> timeTick, value -> timeTick = value)
                 .controller(opt -> IntegerSliderControllerBuilder.create(opt)
                         .range(0, 24_000)
-                        .step(1000)
+                        .step(500)
                         .formatValue(value -> Component.literal(value + " ticks")))
                 .build();
 
@@ -148,7 +148,7 @@ public class SunshineConfig {
                 .binding(6000, () -> shortcut1TimeTick, value -> shortcut1TimeTick = value)
                 .controller(opt -> IntegerSliderControllerBuilder.create(opt)
                         .range(0, 24_000)
-                        .step(1000)
+                        .step(500)
                         .formatValue(value -> Component.literal(value + " ticks")))
                 .build();
 
@@ -158,7 +158,7 @@ public class SunshineConfig {
                 .binding(6000, () -> shortcut2TimeTick, value -> shortcut2TimeTick = value)
                 .controller(opt -> IntegerSliderControllerBuilder.create(opt)
                         .range(0, 24_000)
-                        .step(1000)
+                        .step(500)
                         .formatValue(value -> Component.literal(value + " ticks")))
                 .build();
 
@@ -168,7 +168,7 @@ public class SunshineConfig {
                 .binding(6000, () -> shortcut3TimeTick, value -> shortcut3TimeTick = value)
                 .controller(opt -> IntegerSliderControllerBuilder.create(opt)
                         .range(0, 24_000)
-                        .step(1000)
+                        .step(500)
                         .formatValue(value -> Component.literal(value + " ticks")))
                 .build();
 
