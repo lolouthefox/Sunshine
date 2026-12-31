@@ -1,0 +1,51 @@
+{
+  "terminal": {
+    "env": {
+      "JAVA_HOME": "/home/liamc/.jdks/jbr-25.0.2"
+    }
+  },
+  "languages": {
+    "Java": {
+      "tab_size": 4,
+      "hard_tabs": false
+    }
+  },
+  "lsp": {
+    "jdtls": {
+      "settings": {
+        "java_home": "/home/liamc/.jdks/jbr-25.0.2"
+      },
+      "initialization_options": {
+        "settings": {
+          "java": {
+            "configuration": {
+              "updateBuildConfiguration": "automatic",
+              "runtimes": [
+                {
+                  "name": "JavaSE-25",
+                  "path": "/home/liamc/.jdks/jbr-25.0.2",
+                  "default": true
+                },
+                {
+                  "name": "JavaSE-21",
+                  "path": "/usr/lib/jvm/java-21-openjdk-amd64"
+                }
+              ]
+            },
+            "import": {
+              "gradle": {
+                "enabled": true,
+                "wrapper": {
+                  "enabled": true
+                },
+                "java": {
+                  "home": "/home/liamc/.jdks/jbr-25.0.2"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
