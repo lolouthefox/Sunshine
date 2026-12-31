@@ -1,0 +1,50 @@
+[
+  {
+    "label": "Gradle: Run Client",
+    "command": "./gradlew",
+    "args": ["runClient"],
+    "env": {
+      "JAVA_HOME": "/home/liamc/.jdks/jbr-25.0.2"
+    },
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Gradle: Build Mod",
+    "command": "./gradlew",
+    "args": ["build"],
+    "env": {
+      "JAVA_HOME": "/home/liamc/.jdks/jbr-25.0.2"
+    },
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Gradle: Generate Minecraft Sources",
+    "command": "./gradlew",
+    "args": ["genSources"],
+    "env": {
+      "JAVA_HOME": "/home/liamc/.jdks/jbr-25.0.2"
+    },
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "Gradle: Clean",
+    "command": "./gradlew",
+    "args": ["clean"],
+    "env": {
+      "JAVA_HOME": "/home/liamc/.jdks/jbr-25.0.2"
+    },
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  }
+]
