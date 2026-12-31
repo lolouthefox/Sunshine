@@ -100,7 +100,7 @@ public class SunshineConfig {
                 .name(Text.translatable("sunshine.options.main.timeTick"))
                 .description(OptionDescription.of(Text.translatable("sunshine.options.main.timeTick.tooltip")))
                 .binding(6000, () -> timeTick, value -> timeTick = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(1000).formatValue(value -> Text.of(value + " ticks")))
+                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(500).formatValue(value -> Text.of(value + " ticks")))
                 .build();
 
         Option<Boolean> customTimeCycleOption = Option.<Boolean>createBuilder()
@@ -130,21 +130,21 @@ public class SunshineConfig {
                 .name(Text.translatable("sunshine.options.shortcuts.shortcut1"))
                 .description(OptionDescription.of(Text.translatable("sunshine.options.shortcuts.shortcut1.tooltip")))
                 .binding(6000, () -> shortcut1TimeTick, value -> shortcut1TimeTick = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(1000).formatValue(value -> Text.of(value + " ticks")))
+                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(500).formatValue(value -> Text.of(value + " ticks")))
                 .build();
 
         Option<Integer> shortcut2TimeTickOption = Option.<Integer>createBuilder()
                 .name(Text.translatable("sunshine.options.shortcuts.shortcut2"))
                 .description(OptionDescription.of(Text.translatable("sunshine.options.shortcuts.shortcut2.tooltip")))
                 .binding(6000, () -> shortcut2TimeTick, value -> shortcut2TimeTick = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(1000).formatValue(value -> Text.of(value + " ticks")))
+                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(500).formatValue(value -> Text.of(value + " ticks")))
                 .build();
 
         Option<Integer> shortcut3TimeTickOption = Option.<Integer>createBuilder()
                 .name(Text.translatable("sunshine.options.shortcuts.shortcut3"))
                 .description(OptionDescription.of(Text.translatable("sunshine.options.shortcuts.shortcut3.tooltip")))
                 .binding(6000, () -> shortcut3TimeTick, value -> shortcut3TimeTick = value)
-                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(1000).formatValue(value -> Text.of(value + " ticks")))
+                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(0, 24_000).step(500).formatValue(value -> Text.of(value + " ticks")))
                 .build();
 
         ConfigCategory shortcutsCategory = ConfigCategory.createBuilder()
