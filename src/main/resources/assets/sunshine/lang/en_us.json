@@ -10,6 +10,8 @@
   "sunshine.options.main.customTimeCycle.tooltip": "This will make you able to choose a custom speed at which times circles with.",
   "sunshine.options.main.customTimeCycleSpeed": "Custom time cycle speed",
   "sunshine.options.main.customTimeCycleSpeed.tooltip": "Speed at which the time will run.",
+  "sunshine.options.main.scrollTimeStep": "Scroll time step",
+  "sunshine.options.main.scrollTimeStep.tooltip": "Amount of ticks to move time per mouse wheel scroll step while holding the scroll modifier key.",
 
   "sunshine.options.shortcuts.title": "Shortcuts Settings",
   "sunshine.options.shortcuts.shortcut1": "Shortcut #1: Time when frozen",
@@ -24,6 +26,7 @@
   "sunshine.keybindings.shortcut1": "Shortcut #1",
   "sunshine.keybindings.shortcut2": "Shortcut #2",
   "sunshine.keybindings.shortcut3": "Shortcut #3",
+  "sunshine.keybindings.scrollTimeModifier": "Scroll time modifier",
 
   "sunshine.chat.frozen": "Time frozen!",
   "sunshine.chat.unfrozen": "Time unfrozen!"

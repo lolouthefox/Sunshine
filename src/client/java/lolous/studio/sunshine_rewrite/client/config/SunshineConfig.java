@@ -27,6 +27,7 @@ public class SunshineConfig {
     public int timeTick = 6000;
     public boolean customTimeCycle = false;
     public int customTimeCycleSpeed = 20;
+    public int scrollTimeStep = 500;
 
 
     public int shortcut1TimeTick = 0;
@@ -40,6 +41,7 @@ public class SunshineConfig {
             config.addProperty("freezeTime", freezeTime);
             config.addProperty("customTimeCycle", customTimeCycle);
             config.addProperty("customTimeCycleSpeed", customTimeCycleSpeed);
+            config.addProperty("scrollTimeStep", scrollTimeStep);
 
             config.addProperty("shortcut1TimeTick", shortcut1TimeTick);
             config.addProperty("shortcut2TimeTick", shortcut2TimeTick);
@@ -71,6 +73,9 @@ public class SunshineConfig {
             }
             if (config.has("customTimeCycleSpeed")) {
                 customTimeCycleSpeed = config.getAsJsonPrimitive("customTimeCycleSpeed").getAsInt();
+            }
+            if (config.has("scrollTimeStep")) {
+                scrollTimeStep = config.getAsJsonPrimitive("scrollTimeStep").getAsInt();
             }
 
             if (config.has("shortcut1TimeTick")) {
@@ -117,12 +122,20 @@ public class SunshineConfig {
                 .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(-1000, 1000).step(1).formatValue(value -> Text.of(value + " ticks per tick")))
                 .build();
 
+        Option<Integer> scrollTimeStepOption = Option.<Integer>createBuilder()
+                .name(Text.translatable("sunshine.options.main.scrollTimeStep"))
+                .description(OptionDescription.of(Text.translatable("sunshine.options.main.scrollTimeStep.tooltip")))
+                .binding(500, () -> scrollTimeStep, value -> scrollTimeStep = value)
+                .controller(opt -> new IntegerSliderControllerBuilderImpl(opt).range(100, 4000).step(100).formatValue(value -> Text.of(value + " ticks")))
+                .build();
+
         ConfigCategory sunshineCategory = ConfigCategory.createBuilder()
                 .name(Text.translatable("sunshine.options.main.title"))
                 .option(freezeTimeOption)
                 .option(timeTickOption)
                 .option(customTimeCycleOption)
                 .option(customTimeCycleSpeedOption)
+                .option(scrollTimeStepOption)
                 .build();
 
         // SHORTCUTS

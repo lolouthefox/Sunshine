@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "lolous.studio.sunshine_rewrite.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "Sun",
+    "MouseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

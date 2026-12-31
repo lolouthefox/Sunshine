@@ -4,6 +4,7 @@ import lolous.studio.sunshine_rewrite.client.config.SunshineConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
@@ -15,6 +16,7 @@ public class Sunshine_rewriteClient implements ClientModInitializer {
     private static KeyBinding shortcutKeyBinding2;
     private static KeyBinding shortcutKeyBinding3;
     private static KeyBinding customTimeCycleKeyBinding;
+    private static KeyBinding scrollTimeModifierKeyBinding;
 
     @Override
     public void onInitializeClient() {
@@ -54,6 +56,13 @@ public class Sunshine_rewriteClient implements ClientModInitializer {
                 "sunshine.keybindings.shortcut3",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_SEMICOLON,
+                "sunshine.title"
+        ));
+
+        scrollTimeModifierKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "sunshine.keybindings.scrollTimeModifier",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_K,
                 "sunshine.title"
         ));
 
@@ -109,6 +118,20 @@ public class Sunshine_rewriteClient implements ClientModInitializer {
                 }
             }
         });
+    }
+
+    public static boolean isScrollTimeModifierPressed(MinecraftClient client) {
+        if (scrollTimeModifierKeyBinding == null) {
+            return false;
+        }
+        InputUtil.Key boundKey = KeyBindingHelper.getBoundKeyOf(scrollTimeModifierKeyBinding);
+        if (boundKey.equals(InputUtil.UNKNOWN_KEY)) {
+            return false;
+        }
+        if (boundKey.getCategory() == InputUtil.Type.KEYSYM) {
+            return InputUtil.isKeyPressed(client.getWindow().getHandle(), boundKey.getCode());
+        }
+        return scrollTimeModifierKeyBinding.isPressed();
     }
 
     public static SunshineConfig getConfig() {
